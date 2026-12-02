@@ -18,3 +18,5 @@ if (!process.env.VERCEL) {
 }
 
 export default app;
+// Ensure CommonJS require() receives the Express app directly as well as .default
+module.exports = Object.assign(app, { default: app, app });

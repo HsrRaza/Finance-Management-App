@@ -16,6 +16,7 @@ import transactionRoutes from "./routes/transaction.routes";
 import dashBoardRoutes from "./routes/dashboard.routes";
 
 const app: Application = express();
+app.set("trust proxy", 1);
 
 // Security middlewares
 app.use(helmet());
