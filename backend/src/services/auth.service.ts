@@ -11,7 +11,8 @@ export class AuthService {
   }
 
   static async signup(payload: { name: string; email: string; password: string }) {
-    const { name, email, password } = payload;
+    const { name, password } = payload;
+    const email = payload.email.trim().toLowerCase();
 
     const existingUser = await User.findOne({ email });
     if (existingUser) {
@@ -21,7 +22,7 @@ export class AuthService {
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await User.create({
-      name,
+      name: name.trim(),
       email,
       password: hashedPassword,
     });
@@ -40,7 +41,8 @@ export class AuthService {
   }
 
   static async login(payload: { email: string; password: string }) {
-    const { email, password } = payload;
+    const email = payload.email.trim().toLowerCase();
+    const { password } = payload;
 
     const user = await User.findOne({ email });
     if (!user) {
@@ -66,7 +68,7 @@ export class AuthService {
   }
 
   static async getUserProfile(userId: string) {
-    const user = await User.findById(userId).select("-password -refreshToken");
+    const user = await User.findById(userId).select("-password -refreshToken").lean();
     if (!user) {
       throw new ApiError(404, "User not found");
     }

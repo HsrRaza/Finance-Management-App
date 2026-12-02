@@ -2,10 +2,14 @@ import { Expense } from "../models/expense.model";
 import { ApiError } from "../utils/ApiError";
 
 export class ExpenseService {
-  static async addExpense(userId: string, data: { category: string; amount: number; title?: string; date?: string; icon?: string }) {
+  static async addExpense(
+    userId: string,
+    data: { category: string; amount: number; title?: string; date?: string; icon?: string }
+  ) {
     const expense = await Expense.create({
       userId,
       category: data.category,
+      title: data.title,
       amount: data.amount,
       date: data.date ? new Date(data.date) : new Date(),
       icon: data.icon,
@@ -14,8 +18,7 @@ export class ExpenseService {
   }
 
   static async getExpenses(userId: string) {
-    const expenses = await Expense.find({ userId }).sort({ date: -1 });
-    return expenses;
+    return Expense.find({ userId }).sort({ date: -1 }).lean();
   }
 
   static async deleteExpense(userId: string, expenseId: string) {

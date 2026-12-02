@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { IncomeService } from "../services/income.service";
 import { asyncHandler } from "../utils/asyncHandler";
 import { ApiResponse } from "../utils/ApiResponse";
+import { buildWorkbookBuffer } from "../utils/excel";
 
 export const addIncome = asyncHandler(async (req: Request, res: Response) => {
   const income = await IncomeService.addIncome(req.user._id, req.body);
@@ -20,5 +21,18 @@ export const deleteIncome = asyncHandler(async (req: Request, res: Response) => 
 
 export const downloadIncomeExecel = asyncHandler(async (req: Request, res: Response) => {
   const incomes = await IncomeService.getIncomes(req.user._id);
-  res.status(200).json(new ApiResponse(200, incomes, "Excel data ready"));
+  const rows = incomes.map((item) => ({
+    Source: item.source,
+    Category: item.category || "Income",
+    Amount: item.amount,
+    Date: item.date ? new Date(item.date).toISOString().split("T")[0] : "",
+  }));
+
+  const buffer = buildWorkbookBuffer(rows, "Income");
+  res.setHeader(
+    "Content-Type",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  );
+  res.setHeader("Content-Disposition", 'attachment; filename="Income_Report.xlsx"');
+  res.status(200).send(buffer);
 });

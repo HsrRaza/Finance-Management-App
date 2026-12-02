@@ -1,68 +1,98 @@
 @import url('https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+
+  --color-positive: var(--positive);
+  --color-positive-bg: var(--positive-bg);
+
+  --color-negative: var(--negative);
+  --color-negative-bg: var(--negative-bg);
+
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
 @layer base {
   :root {
-    --background: #F7F5EF;
-    --surface: #EFEEE8;
+    --background: #F8F7F4;
+    --surface: #F1EFEA;
     --card: #FFFFFF;
-    --foreground: #17212B;
-    --secondary-foreground: #66717C;
-    --muted-foreground: #929A9F;
+    --foreground: #111827;
+    --secondary-foreground: #4B5563;
+    --muted-foreground: #6B7280;
 
-    --primary: #1F5C4A;
+    --primary: #14532D;
     --primary-foreground: #FFFFFF;
-    --primary-hover: #17483A;
+    --primary-hover: #166534;
 
-    --accent: #B86B4B;
-    --accent-foreground: #FFFFFF;
+    --positive: #15803D;
+    --positive-bg: #ECFDF5;
 
-    --positive: #1F5C4A;
-    --positive-bg: #EAF3EF;
+    --negative: #B91C1C;
+    --negative-bg: #FEF2F2;
 
-    --negative: #B94A4A;
-    --negative-bg: #FDF2F2;
+    --warning: #B45309;
+    --warning-bg: #FFFBEB;
 
-    --warning: #C8832B;
-    --warning-bg: #FDF7EC;
-
-    --border: #E2E0D8;
-    --input: #E2E0D8;
-    --ring: #1F5C4A;
+    --border: #E5E3DC;
+    --input: #D6D3CB;
+    --ring: #14532D;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: #12161A;
-    --surface: #1B2128;
-    --card: #1F262E;
+    --background: #0B0E11;
+    --surface: #13171D;
+    --card: #181D24;
     --foreground: #F3F4F6;
     --secondary-foreground: #9CA3AF;
     --muted-foreground: #6B7280;
 
-    --primary: #2A7B64;
-    --primary-foreground: #FFFFFF;
-    --primary-hover: #339176;
+    --primary: #22C55E;
+    --primary-foreground: #052E16;
+    --primary-hover: #4ADE80;
 
-    --accent: #CF7C5A;
-    --accent-foreground: #FFFFFF;
+    --positive: #34D399;
+    --positive-bg: #0D261D;
 
-    --positive: #34A887;
-    --positive-bg: #162B24;
+    --negative: #F87171;
+    --negative-bg: #2A1416;
 
-    --negative: #E06C6C;
-    --negative-bg: #2C1A1A;
+    --warning: #FBBF24;
+    --warning-bg: #292010;
 
-    --warning: #E5A14B;
-    --warning-bg: #2A2114;
-
-    --border: #2E3742;
-    --input: #2E3742;
-    --ring: #2A7B64;
+    --border: #262D37;
+    --input: #313A46;
+    --ring: #34D399;
   }
 
   * {
     border-color: var(--border);
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
   }
 
   body {
@@ -80,10 +110,25 @@
   font-family: 'Newsreader', Georgia, Cambria, 'Times New Roman', Times, serif;
 }
 
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Custom scrollbar - restrained & clean */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -91,14 +136,10 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D8D5CB;
+  background: var(--border);
   border-radius: 4px;
 }
 
-.dark ::-webkit-scrollbar-thumb {
-  background: #2E3742;
-}
-
 ::-webkit-scrollbar-thumb:hover {
-  background: #B5B2A6;
+  background: var(--muted-foreground);
 }

@@ -17,31 +17,11 @@ import { useAuth } from "../../features/auth/hooks/useAuth";
 import { cn } from "../../lib/utils";
 
 const NAV_ITEMS = [
-  {
-    name: "Dashboard",
-    path: "/dashboard",
-    icon: LayoutDashboard,
-  },
-  {
-    name: "Income",
-    path: "/dashboard/income",
-    icon: TrendingUp,
-  },
-  {
-    name: "Expenses",
-    path: "/dashboard/expenses",
-    icon: TrendingDown,
-  },
-  {
-    name: "Transactions",
-    path: "/dashboard/transactions",
-    icon: Receipt,
-  },
-  {
-    name: "Settings",
-    path: "/dashboard/settings",
-    icon: Settings,
-  },
+  { name: "Overview", path: "/dashboard", icon: LayoutDashboard },
+  { name: "Income", path: "/dashboard/income", icon: TrendingUp },
+  { name: "Expenses", path: "/dashboard/expenses", icon: TrendingDown },
+  { name: "Transactions", path: "/dashboard/transactions", icon: Receipt },
+  { name: "Settings", path: "/dashboard/settings", icon: Settings },
 ];
 
 export const Sidebar: React.FC = () => {
@@ -58,53 +38,55 @@ export const Sidebar: React.FC = () => {
     setMobileSidebarOpen(false);
   }, [location.pathname, setMobileSidebarOpen]);
 
-  const userName = user?.name || "User Account";
-  const userEmail = user?.email || "user@financetracker.com";
-  const avatarUrl =
-    user?.avatarUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=1F5C4A&color=fff&bold=true`;
+  const userName = user?.name || "Account";
+  const userEmail = user?.email || "";
+  const initials = userName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   return (
     <>
-      {/* Mobile Backdrop Overlay */}
       {isMobileSidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#17212B]/40 dark:bg-black/60 lg:hidden transition-opacity"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
           onClick={() => setMobileSidebarOpen(false)}
+          aria-hidden="true"
         />
       )}
 
-      {/* Sidebar Container */}
       <aside
+        aria-label="Primary navigation"
         className={cn(
-          "fixed top-0 left-0 bottom-0 z-50 flex flex-col bg-white dark:bg-[#1F262E] border-r border-[#E2E0D8] dark:border-[#2E3742] transition-all duration-200 ease-in-out",
-          sidebarCollapsed ? "lg:w-20" : "lg:w-64",
+          "fixed top-0 left-0 bottom-0 z-50 flex flex-col bg-card border-r border-border transition-all duration-200 ease-in-out",
+          sidebarCollapsed ? "lg:w-18" : "lg:w-60",
           isMobileSidebarOpen
-            ? "translate-x-0 w-64 shadow-lg"
+            ? "translate-x-0 w-60 shadow-xl"
             : "-translate-x-full lg:translate-x-0"
         )}
       >
-        {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between px-4 border-b border-[#E2E0D8] dark:border-[#2E3742]">
+        <div className="flex h-15 items-center justify-between px-4 border-b border-border">
           <NavLink
             to="/dashboard"
-            className="flex items-center gap-2.5 font-bold text-base tracking-tight text-[#17212B] dark:text-[#F3F4F6]"
+            className="flex items-center gap-2.5 font-bold text-sm tracking-tight text-foreground"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#1F5C4A] text-white">
-              <Wallet className="h-4.5 w-4.5" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
+              <Wallet className="h-4 w-4" />
             </div>
             {(!sidebarCollapsed || isMobileSidebarOpen) && (
-              <span className="truncate font-bold tracking-tight text-[#17212B] dark:text-[#F3F4F6]">
-                FinanceTracker
+              <span className="truncate font-bold tracking-tight">
+                FinanceTracer
               </span>
             )}
           </NavLink>
 
-          {/* Desktop Collapse Toggle */}
           <button
+            type="button"
             onClick={toggleSidebar}
-            className="hidden lg:flex h-7 w-7 items-center justify-center rounded-md text-[#929A9F] hover:text-[#17212B] dark:hover:text-[#F3F4F6] hover:bg-[#EFEEE8] dark:hover:bg-[#2A333D] transition-colors"
-            title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+            className="hidden lg:flex h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface transition-colors cursor-pointer"
           >
             {sidebarCollapsed ? (
               <ChevronRight className="h-4 w-4" />
@@ -113,17 +95,17 @@ export const Sidebar: React.FC = () => {
             )}
           </button>
 
-          {/* Mobile Close Toggle */}
           <button
+            type="button"
             onClick={() => setMobileSidebarOpen(false)}
-            className="flex lg:hidden h-7 w-7 items-center justify-center rounded-md text-[#929A9F] hover:text-[#17212B] dark:hover:text-[#F3F4F6] hover:bg-[#EFEEE8] dark:hover:bg-[#2A333D]"
+            aria-label="Close navigation menu"
+            className="flex lg:hidden h-7 w-7 items-center justify-center rounded-md text-muted-foreground hover:text-foreground hover:bg-surface cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Navigation Items */}
-        <nav className="flex-1 space-y-1 p-3 overflow-y-auto">
+        <nav className="flex-1 space-y-1 p-2.5 overflow-y-auto">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const isActive =
@@ -136,62 +118,64 @@ export const Sidebar: React.FC = () => {
                 key={item.name}
                 to={item.path}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2 rounded-lg font-medium text-sm transition-colors group relative",
+                  "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-colors relative",
                   isActive
-                    ? "bg-[#EAF3EF] dark:bg-[#162B24] text-[#1F5C4A] dark:text-[#34A887] font-semibold"
-                    : "text-[#66717C] dark:text-[#9CA3AF] hover:bg-[#EFEEE8] dark:hover:bg-[#2A333D] hover:text-[#17212B] dark:hover:text-[#F3F4F6]"
+                    ? "bg-surface text-foreground font-semibold"
+                    : "text-secondary-foreground hover:bg-surface/60 hover:text-foreground"
                 )}
                 title={sidebarCollapsed ? item.name : undefined}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-[#1F5C4A] dark:bg-[#34A887] rounded-r-md" />
+                  <span
+                    className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-primary rounded-r"
+                    aria-hidden="true"
+                  />
                 )}
                 <Icon
                   className={cn(
-                    "h-4.5 w-4.5 shrink-0 transition-colors",
-                    isActive
-                      ? "text-[#1F5C4A] dark:text-[#34A887]"
-                      : "text-[#929A9F] group-hover:text-[#17212B] dark:group-hover:text-[#F3F4F6]"
+                    "h-4 w-4 shrink-0",
+                    isActive ? "text-primary" : "text-muted-foreground"
                   )}
                 />
                 {(!sidebarCollapsed || isMobileSidebarOpen) && (
-                  <span className="truncate text-xs font-semibold">{item.name}</span>
+                  <span className="truncate">{item.name}</span>
                 )}
               </NavLink>
             );
           })}
         </nav>
 
-        {/* User Profile Footer */}
-        <div className="p-3 border-t border-[#E2E0D8] dark:border-[#2E3742]">
+        <div className="p-2.5 border-t border-border">
           <div
             className={cn(
-              "flex items-center gap-2.5 p-2 rounded-lg bg-[#EFEEE8]/60 dark:bg-[#2A333D]/50 border border-[#E2E0D8] dark:border-[#2E3742]",
+              "flex items-center gap-2.5 p-2 rounded-md bg-surface/60 border border-border",
               sidebarCollapsed && !isMobileSidebarOpen && "justify-center p-1.5"
             )}
           >
-            <img
-              src={avatarUrl}
-              alt={userName}
-              className="h-8 w-8 rounded-full object-cover border border-[#E2E0D8] dark:border-[#2E3742] shrink-0"
-            />
+            <div className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-md bg-primary/15 text-primary text-xs font-bold">
+              {initials}
+            </div>
             {(!sidebarCollapsed || isMobileSidebarOpen) && (
               <div className="flex-1 min-w-0">
-                <p className="text-xs font-bold text-[#17212B] dark:text-[#F3F4F6] truncate">
+                <p className="text-xs font-semibold text-foreground truncate">
                   {userName}
                 </p>
-                <p className="text-[11px] text-[#929A9F] truncate">
-                  {userEmail}
-                </p>
+                {userEmail && (
+                  <p className="text-[11px] text-muted-foreground truncate">
+                    {userEmail}
+                  </p>
+                )}
               </div>
             )}
             {(!sidebarCollapsed || isMobileSidebarOpen) && (
               <button
+                type="button"
                 onClick={logout}
-                className="p-1.5 text-[#929A9F] hover:text-[#B94A4A] dark:hover:text-[#E06C6C] hover:bg-[#FDF2F2] dark:hover:bg-[#2C1A1A] rounded-md transition-colors"
-                title="Logout"
+                aria-label="Log out"
+                title="Log out"
+                className="p-1.5 text-muted-foreground hover:text-negative hover:bg-negative-bg rounded-md transition-colors cursor-pointer"
               >
-                <LogOut className="h-4 w-4" />
+                <LogOut className="h-3.5 w-3.5" />
               </button>
             )}
           </div>

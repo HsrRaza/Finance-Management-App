@@ -34,6 +34,7 @@ export function useExpenses() {
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error ? (query.error as Error).message : null,
+    refetch: query.refetch,
     addExpense: addMutation.mutateAsync,
     isAdding: addMutation.isPending,
     deleteExpense: deleteMutation.mutateAsync,

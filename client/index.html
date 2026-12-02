@@ -4,7 +4,32 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>client</title>
+    <title>FinanceTracer — Personal Finance &amp; Cash Flow Ledger</title>
+    <script>
+      (function () {
+        try {
+          var raw = localStorage.getItem("finance-tracker-ui");
+          var pref = "system";
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var state = parsed && parsed.state ? parsed.state : parsed;
+            if (state && (state.themePreference === "light" || state.themePreference === "dark" || state.themePreference === "system")) {
+              pref = state.themePreference;
+            } else if (state && (state.theme === "light" || state.theme === "dark")) {
+              pref = state.theme;
+            }
+          }
+          var isDark =
+            pref === "dark" ||
+            (pref === "system" && window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (isDark) {
+            document.documentElement.classList.add("dark");
+          } else {
+            document.documentElement.classList.remove("dark");
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

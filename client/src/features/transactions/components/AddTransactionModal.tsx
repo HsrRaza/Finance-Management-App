@@ -1,21 +1,25 @@
-import React, { useState } from "react";
+import React, { useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
+import { DollarSign, Tag } from "lucide-react";
 import { Modal } from "../../../components/ui/Modal";
 import { Button } from "../../../components/ui/Button";
 import { Input } from "../../../components/ui/Input";
+import { Select } from "../../../components/ui/Select";
+import { DatePicker } from "../../../components/ui/DatePicker";
 import { useIncomes } from "../../income/hooks/useIncomes";
 import { useExpenses } from "../../expenses/hooks/useExpenses";
 import { EXPENSE_CATEGORIES, INCOME_SOURCES } from "../../../lib/constants";
-import { DollarSign, Tag, Calendar as CalendarIcon } from "lucide-react";
 
 const addTransactionSchema = z.object({
   type: z.enum(["income", "expense"]),
   titleOrSource: z.string().min(1, "Title or source is required"),
   category: z.string().min(1, "Category is required"),
-  amount: z.number({ invalid_type_error: "Amount must be a number" }).positive("Amount must be greater than 0"),
+  amount: z
+    .number({ invalid_type_error: "Amount must be a number" })
+    .positive("Amount must be greater than 0"),
   date: z.string().min(1, "Date is required"),
 });
 
@@ -32,7 +36,6 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
   onClose,
   defaultType = "expense",
 }) => {
-  const [transactionType, setTransactionType] = useState<"income" | "expense">(defaultType);
   const { addIncome, isAdding: isAddingIncome } = useIncomes();
   const { addExpense, isAdding: isAddingExpense } = useExpenses();
 
@@ -40,6 +43,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
     register,
     handleSubmit,
     setValue,
+    watch,
     reset,
     formState: { errors },
   } = useForm<TransactionFormValues>({
@@ -48,13 +52,26 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
       type: defaultType,
       titleOrSource: "",
       category: defaultType === "expense" ? EXPENSE_CATEGORIES[0] : INCOME_SOURCES[0],
-      amount: 0,
+      amount: undefined,
       date: new Date().toISOString().split("T")[0],
     },
   });
 
+  const transactionType = watch("type");
+
+  useEffect(() => {
+    if (isOpen) {
+      reset({
+        type: defaultType,
+        titleOrSource: "",
+        category: defaultType === "expense" ? EXPENSE_CATEGORIES[0] : INCOME_SOURCES[0],
+        amount: undefined,
+        date: new Date().toISOString().split("T")[0],
+      });
+    }
+  }, [isOpen, defaultType, reset]);
+
   const handleTypeChange = (type: "income" | "expense") => {
-    setTransactionType(type);
     setValue("type", type);
     setValue("category", type === "expense" ? EXPENSE_CATEGORIES[0] : INCOME_SOURCES[0]);
   };
@@ -68,7 +85,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
           date: data.date,
           category: data.category,
         });
-        toast.success("Income entry logged!");
+        toast.success("Income entry recorded");
       } else {
         await addExpense({
           category: data.category,
@@ -76,7 +93,7 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
           title: data.titleOrSource,
           date: data.date,
         });
-        toast.success("Expense entry logged!");
+        toast.success("Expense entry recorded");
       }
       reset();
       onClose();
@@ -93,16 +110,16 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title="Record Transaction"
-      description="Add a new entry to your financial cash flow log."
+      description="Add a new entry to your financial ledger."
     >
-      <div className="flex rounded-lg bg-[#EFEEE8] dark:bg-[#2A333D] p-1 mb-5 border border-[#E2E0D8] dark:border-[#2E3742]">
+      <div className="flex rounded-md bg-surface p-1 mb-5 border border-border">
         <button
           type="button"
           onClick={() => handleTypeChange("expense")}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+          className={`flex-1 py-1.5 text-xs font-semibold rounded-sm transition-colors cursor-pointer ${
             transactionType === "expense"
-              ? "bg-[#B94A4A] text-white shadow-2xs"
-              : "text-[#66717C] dark:text-[#9CA3AF] hover:text-[#17212B] dark:hover:text-[#F3F4F6]"
+              ? "bg-negative text-white shadow-2xs"
+              : "text-secondary-foreground hover:text-foreground"
           }`}
         >
           Expense
@@ -110,10 +127,10 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
         <button
           type="button"
           onClick={() => handleTypeChange("income")}
-          className={`flex-1 py-1.5 text-xs font-semibold rounded-md transition-colors ${
+          className={`flex-1 py-1.5 text-xs font-semibold rounded-sm transition-colors cursor-pointer ${
             transactionType === "income"
-              ? "bg-[#1F5C4A] text-white shadow-2xs"
-              : "text-[#66717C] dark:text-[#9CA3AF] hover:text-[#17212B] dark:hover:text-[#F3F4F6]"
+              ? "bg-positive text-white shadow-2xs"
+              : "text-secondary-foreground hover:text-foreground"
           }`}
         >
           Income
@@ -123,34 +140,26 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <Input
           label={transactionType === "income" ? "Income Source" : "Description / Title"}
-          placeholder={transactionType === "income" ? "e.g. Primary Salary, Client Retainer" : "e.g. Office Supplies, Groceries"}
+          placeholder={
+            transactionType === "income"
+              ? "e.g. Primary Salary, Client Retainer"
+              : "e.g. Office Supplies, Groceries"
+          }
           icon={<Tag className="h-4 w-4" />}
           error={errors.titleOrSource?.message}
           {...register("titleOrSource")}
         />
 
-        <div className="space-y-1.5">
-          <label className="block text-xs font-semibold text-[#17212B] dark:text-[#F3F4F6]">
-            Category
-          </label>
-          <select
-            className="flex h-10 w-full rounded-lg border border-[#E2E0D8] dark:border-[#2E3742] bg-white dark:bg-[#1F262E] px-3 py-2 text-sm text-[#17212B] dark:text-[#F3F4F6] focus:outline-none focus:ring-1 focus:ring-[#1F5C4A]"
-            {...register("category")}
-          >
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-          {errors.category && (
-            <p className="text-xs text-[#B94A4A] font-medium">{errors.category.message}</p>
-          )}
-        </div>
+        <Select
+          label="Category"
+          error={errors.category?.message}
+          options={categories.map((cat) => ({ label: cat, value: cat }))}
+          {...register("category")}
+        />
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <Input
-            label="Amount ($)"
+            label="Amount (USD)"
             type="number"
             step="0.01"
             placeholder="0.00"
@@ -159,16 +168,14 @@ export const AddTransactionModal: React.FC<AddTransactionModalProps> = ({
             {...register("amount", { valueAsNumber: true })}
           />
 
-          <Input
+          <DatePicker
             label="Date"
-            type="date"
-            icon={<CalendarIcon className="h-4 w-4" />}
             error={errors.date?.message}
             {...register("date")}
           />
         </div>
 
-        <div className="flex justify-end gap-2 pt-3 border-t border-[#E2E0D8] dark:border-[#2E3742]">
+        <div className="flex justify-end gap-2 pt-3 border-t border-border">
           <Button variant="secondary" onClick={onClose} type="button">
             Cancel
           </Button>

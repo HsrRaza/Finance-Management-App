@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useId } from "react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
@@ -19,6 +19,9 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   className,
 }) => {
+  const titleId = useId();
+  const descId = useId();
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -36,7 +39,13 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#17212B]/40 dark:bg-black/60 transition-opacity">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-[1px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={title ? titleId : undefined}
+      aria-describedby={description ? descId : undefined}
+    >
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -45,26 +54,28 @@ export const Modal: React.FC<ModalProps> = ({
 
       <div
         className={cn(
-          "relative w-full max-w-lg rounded-xl bg-white dark:bg-[#1F262E] border border-[#E2E0D8] dark:border-[#2E3742] p-6 shadow-lg z-10 text-[#17212B] dark:text-[#F3F4F6]",
+          "relative w-full max-w-lg rounded-lg bg-card border border-border p-6 shadow-xl z-10 text-foreground",
           className
         )}
       >
-        <div className="flex items-start justify-between mb-4 pb-3 border-b border-[#E2E0D8] dark:border-[#2E3742]">
+        <div className="flex items-start justify-between mb-4 pb-3 border-b border-border">
           <div>
             {title && (
-              <h2 className="text-lg font-bold tracking-tight text-[#17212B] dark:text-[#F3F4F6]">
+              <h2 id={titleId} className="text-base font-bold tracking-tight text-foreground">
                 {title}
               </h2>
             )}
             {description && (
-              <p className="text-xs text-[#66717C] dark:text-[#9CA3AF] mt-0.5">
+              <p id={descId} className="text-xs text-secondary-foreground mt-0.5">
                 {description}
               </p>
             )}
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-[#929A9F] hover:text-[#17212B] dark:hover:text-[#F3F4F6] hover:bg-[#EFEEE8] dark:hover:bg-[#2A333D] transition-colors"
+            aria-label="Close modal"
+            className="rounded-md p-1.5 text-muted-foreground hover:text-foreground hover:bg-surface transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <X className="h-4 w-4" />
           </button>

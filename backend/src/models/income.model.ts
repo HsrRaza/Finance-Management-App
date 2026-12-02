@@ -1,38 +1,47 @@
 import mongoose, { Model, model } from "mongoose";
 
-interface Iincome {
-    userId: string,
-    incon?: string,
-    source: string,
-    amount: string
-    date: Date
-
+export interface IIncome {
+  userId: mongoose.Types.ObjectId | string;
+  icon?: string;
+  source: string;
+  category?: string;
+  amount: number;
+  date: Date;
 }
 
-const IncomeSchema = new mongoose.Schema({
+const IncomeSchema = new mongoose.Schema<IIncome>(
+  {
     userId: {
-        type: mongoose.Schema.ObjectId,
-        ref: "User",
-        required: true,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
     icon: {
-        type: String,
+      type: String,
     },
-    source: {  // ex: Salaray , freelance, etc
-        type: String,
-        required: true,
+    source: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    category: {
+      type: String,
+      trim: true,
     },
     amount: {
-        type: Number,
-        required: true,
+      type: Number,
+      required: true,
+      min: 0,
     },
     date: {
-        type: Date,
-        default: Date.now()
+      type: Date,
+      default: Date.now,
     },
+  },
+  { timestamps: true }
+);
 
+IncomeSchema.index({ userId: 1, date: -1 });
+IncomeSchema.index({ userId: 1, source: 1 });
 
-}, { timestamps: true })
-
-
- export const Income:Model<Iincome> = model<Iincome>("Income", IncomeSchema) 
+export const Income: Model<IIncome> = model<IIncome>("Income", IncomeSchema);

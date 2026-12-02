@@ -1,79 +1,93 @@
-import React from "react";
-import { useLocation } from "react-router-dom";
+import React, { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { Menu, Sun, Moon, Search } from "lucide-react";
 import { useUIStore } from "../../store/uiStore";
 import { useAuth } from "../../features/auth/hooks/useAuth";
 
 const getPageTitle = (pathname: string): string => {
-  if (pathname === "/dashboard") return "Overview & Cash Flow";
-  if (pathname.includes("/income")) return "Income Register";
-  if (pathname.includes("/expenses")) return "Expense Register";
-  if (pathname.includes("/transactions")) return "Transaction History";
-  if (pathname.includes("/settings")) return "Account Settings";
-  return "Personal Finance Journal";
+  if (pathname === "/dashboard") return "Overview";
+  if (pathname.includes("/income")) return "Income";
+  if (pathname.includes("/expenses")) return "Expenses";
+  if (pathname.includes("/transactions")) return "Transactions";
+  if (pathname.includes("/settings")) return "Settings";
+  return "FinanceTracer";
 };
 
 export const Topbar: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { theme, toggleTheme, toggleMobileSidebar } = useUIStore();
+  const [searchQuery, setSearchQuery] = useState("");
 
   const title = getPageTitle(location.pathname);
-  const userName = user?.name || "User";
-  const avatarUrl =
-    user?.avatarUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(userName)}&background=1F5C4A&color=fff`;
+  const userName = user?.name || "Account";
+  const initials = userName
+    .split(" ")
+    .map((n) => n[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchQuery.trim();
+    if (trimmed) {
+      navigate(`/dashboard/transactions?search=${encodeURIComponent(trimmed)}`);
+    } else {
+      navigate("/dashboard/transactions");
+    }
+  };
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full items-center justify-between border-b border-[#E2E0D8] dark:border-[#2E3742] bg-[#F7F5EF]/90 dark:bg-[#12161A]/90 backdrop-blur-md px-4 lg:px-8">
-      {/* Left section: Hamburger for Mobile + Page Title */}
+    <header className="sticky top-0 z-30 flex h-15 w-full items-center justify-between border-b border-border bg-background/95 backdrop-blur-sm px-4 lg:px-8">
       <div className="flex items-center gap-3">
         <button
+          type="button"
           onClick={toggleMobileSidebar}
-          className="flex lg:hidden p-1.5 rounded-md text-[#66717C] dark:text-[#9CA3AF] hover:bg-[#EFEEE8] dark:hover:bg-[#2A333D] transition-colors"
+          className="flex lg:hidden p-1.5 rounded-md text-secondary-foreground hover:bg-surface transition-colors cursor-pointer"
           aria-label="Open mobile menu"
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <h1 className="text-base sm:text-lg font-extrabold text-[#17212B] dark:text-[#F3F4F6] tracking-tight">
+        <span className="text-sm font-semibold text-foreground tracking-tight">
           {title}
-        </h1>
+        </span>
       </div>
 
-      {/* Right section: Search, Theme Toggle, Avatar */}
-      <div className="flex items-center gap-3">
-        {/* Search Bar Input (Desktop) */}
-        <div className="relative hidden md:flex items-center w-64">
-          <Search className="absolute left-3 h-3.5 w-3.5 text-[#929A9F]" />
+      <div className="flex items-center gap-2.5">
+        <form onSubmit={handleSearchSubmit} className="relative hidden md:flex items-center w-64">
+          <Search className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <input
-            type="text"
-            placeholder="Search records..."
-            className="w-full h-8.5 rounded-lg border border-[#E2E0D8] dark:border-[#2E3742] bg-white dark:bg-[#1F262E] pl-9 pr-3 text-xs text-[#17212B] dark:text-[#F3F4F6] placeholder:text-[#929A9F] focus:outline-none focus:ring-1 focus:ring-[#1F5C4A]"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search ledger..."
+            aria-label="Search transactions"
+            className="w-full h-8.5 rounded-md border border-border bg-card pl-8 pr-3 text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring/25 focus:border-ring"
           />
-        </div>
+        </form>
 
-        {/* Theme Toggle Switch */}
         <button
+          type="button"
           onClick={toggleTheme}
-          className="p-1.5 rounded-md text-[#66717C] hover:text-[#17212B] dark:text-[#9CA3AF] dark:hover:text-[#F3F4F6] hover:bg-[#EFEEE8] dark:hover:bg-[#2A333D] transition-colors"
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
           title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+          className="p-2 rounded-md text-secondary-foreground hover:text-foreground hover:bg-surface transition-colors cursor-pointer"
         >
           {theme === "dark" ? (
-            <Sun className="h-4.5 w-4.5 text-[#E5A14B]" />
+            <Sun className="h-4 w-4 text-warning" />
           ) : (
-            <Moon className="h-4.5 w-4.5 text-[#66717C]" />
+            <Moon className="h-4 w-4" />
           )}
         </button>
 
-        {/* User Avatar */}
-        <div className="flex items-center gap-2 pl-2 border-l border-[#E2E0D8] dark:border-[#2E3742]">
-          <img
-            src={avatarUrl}
-            alt={userName}
-            className="h-7.5 w-7.5 rounded-full border border-[#E2E0D8] dark:border-[#2E3742] object-cover"
-          />
-          <span className="hidden sm:block text-xs font-bold text-[#17212B] dark:text-[#F3F4F6]">
+        <div className="flex items-center gap-2 pl-2 border-l border-border">
+          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-primary/15 text-primary text-[11px] font-bold">
+            {initials}
+          </div>
+          <span className="hidden sm:block text-xs font-medium text-foreground">
             {userName}
           </span>
         </div>

@@ -12,12 +12,16 @@ export const getTransactionsApi = async (
     if (filters?.type && filters.type !== "all") params.append("type", filters.type);
     if (filters?.category) params.append("category", filters.category);
     if (filters?.search) params.append("search", filters.search);
+    if (filters?.startDate) params.append("startDate", filters.startDate);
+    if (filters?.endDate) params.append("endDate", filters.endDate);
+    if (filters?.sortBy) params.append("sortBy", filters.sortBy);
+    if (filters?.sortOrder) params.append("sortOrder", filters.sortOrder);
     if (filters?.page) params.append("page", String(filters.page));
     if (filters?.limit) params.append("limit", String(filters.limit));
 
     const queryString = params.toString() ? `?${params.toString()}` : "";
     const response = await axiosInstance.get(`/transactions${queryString}`);
-    
+
     if (response.data?.data?.items) {
       return response.data.data;
     }
@@ -26,7 +30,6 @@ export const getTransactionsApi = async (
   }
 
   const [incomes, expenses] = await Promise.all([getIncomesApi(), getExpensesApi()]);
-
   let combined: Transaction[] = [...incomes, ...expenses];
 
   if (filters?.type && filters.type !== "all") {
@@ -37,11 +40,29 @@ export const getTransactionsApi = async (
     const searchLower = filters.search.toLowerCase();
     combined = combined.filter((t) => {
       const titleOrSource = t.type === "income" ? t.source : t.title || t.category;
-      return titleOrSource.toLowerCase().includes(searchLower) || t.category?.toLowerCase().includes(searchLower);
+      return (
+        titleOrSource.toLowerCase().includes(searchLower) ||
+        t.category?.toLowerCase().includes(searchLower)
+      );
     });
   }
 
-  combined.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+  if (filters?.startDate) {
+    const startMs = new Date(filters.startDate).getTime();
+    combined = combined.filter((t) => new Date(t.date || t.createdAt).getTime() >= startMs);
+  }
+
+  if (filters?.endDate) {
+    const endMs = new Date(`${filters.endDate}T23:59:59`).getTime();
+    combined = combined.filter((t) => new Date(t.date || t.createdAt).getTime() <= endMs);
+  }
+
+  const sortOrder = filters?.sortOrder === "asc" ? 1 : -1;
+  combined.sort(
+    (a, b) =>
+      (new Date(a.date || a.createdAt).getTime() - new Date(b.date || b.createdAt).getTime()) *
+      sortOrder
+  );
 
   const page = filters?.page || 1;
   const limit = filters?.limit || 10;

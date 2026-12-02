@@ -34,6 +34,7 @@ export function useIncomes() {
     isLoading: query.isLoading,
     isError: query.isError,
     error: query.error ? (query.error as Error).message : null,
+    refetch: query.refetch,
     addIncome: addMutation.mutateAsync,
     isAdding: addMutation.isPending,
     deleteIncome: deleteMutation.mutateAsync,

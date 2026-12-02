@@ -6,7 +6,7 @@ export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
     <div
       ref={ref}
       className={cn(
-        "rounded-xl border border-[#E2E0D8] dark:border-[#2E3742] bg-white dark:bg-[#1F262E] text-[#17212B] dark:text-[#F3F4F6] shadow-[0_1px_3px_rgba(23,33,43,0.04)] transition-colors duration-150",
+        "rounded-lg border border-border bg-card text-foreground transition-colors duration-150",
         className
       )}
       {...props}
@@ -26,11 +26,11 @@ export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
 );
 CardHeader.displayName = "CardHeader";
 
-export const CardTitle = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLHeadingElement>>(
+export const CardTitle = forwardRef<HTMLHeadingElement, HTMLAttributes<HTMLHeadingElement>>(
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn("font-bold text-base tracking-tight text-[#17212B] dark:text-[#F3F4F6]", className)}
+      className={cn("font-semibold text-sm tracking-tight text-foreground", className)}
       {...props}
     />
   )
@@ -41,7 +41,7 @@ export const CardDescription = forwardRef<HTMLParagraphElement, HTMLAttributes<H
   ({ className, ...props }, ref) => (
     <p
       ref={ref}
-      className={cn("text-xs text-[#66717C] dark:text-[#9CA3AF]", className)}
+      className={cn("text-xs text-secondary-foreground", className)}
       {...props}
     />
   )
@@ -59,7 +59,7 @@ export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn("flex items-center p-5 pt-0 border-t border-[#E2E0D8] dark:border-[#2E3742] mt-4 pt-3", className)}
+      className={cn("flex items-center p-5 pt-3 border-t border-border mt-4", className)}
       {...props}
     />
   )

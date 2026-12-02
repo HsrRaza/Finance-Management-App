@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getMeApi, loginApi, registerApi } from "../api/auth.api";
+import { getMeApi, loginApi, logoutApi, registerApi } from "../api/auth.api";
 import { useAuthStore } from "../../../store/authStore";
 import { queryKeys } from "../../../lib/queryKeys";
 import type { LoginPayload, RegisterPayload } from "../../../types/auth";
@@ -32,9 +32,15 @@ export function useAuth() {
     },
   });
 
-  const handleLogout = () => {
-    logout();
-    queryClient.clear();
+  const handleLogout = async () => {
+    try {
+      await logoutApi();
+    } catch {
+      // Ensure client session clears even if the network request fails
+    } finally {
+      logout();
+      queryClient.clear();
+    }
   };
 
   return {

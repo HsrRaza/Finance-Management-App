@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { Outlet } from "react-router-dom";
 import { Sidebar } from "./Sidebar";
 import { Topbar } from "./Topbar";
@@ -7,26 +7,16 @@ import { useUIStore } from "../../store/uiStore";
 import { cn } from "../../lib/utils";
 
 export const AppLayout: React.FC = () => {
-  const { sidebarCollapsed, theme } = useUIStore();
-
-  useEffect(() => {
-    if (theme === "dark") {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-  }, [theme]);
+  const sidebarCollapsed = useUIStore((s) => s.sidebarCollapsed);
 
   return (
-    <div className="min-h-screen bg-[#F7F5EF] dark:bg-[#12161A] text-[#17212B] dark:text-[#F3F4F6] flex transition-colors duration-150">
-      {/* Sidebar Navigation */}
+    <div className="min-h-screen bg-background text-foreground flex transition-colors duration-150">
       <Sidebar />
 
-      {/* Main Content Area */}
       <div
         className={cn(
           "flex-1 flex flex-col min-w-0 transition-all duration-200 ease-in-out pb-16 lg:pb-0",
-          sidebarCollapsed ? "lg:ml-20" : "lg:ml-64"
+          sidebarCollapsed ? "lg:ml-18" : "lg:ml-60"
         )}
       >
         <Topbar />
@@ -36,7 +26,6 @@ export const AppLayout: React.FC = () => {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation Bar */}
       <MobileNav />
     </div>
   );

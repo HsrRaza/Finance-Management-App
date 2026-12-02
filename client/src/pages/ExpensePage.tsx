@@ -1,18 +1,62 @@
-import React, { useState } from "react";
-import { Plus, Download, TrendingDown, Calendar, ArrowDownRight } from "lucide-react";
+import React, { useMemo, useState } from "react";
+import { Plus, Download, Search, Trash2 } from "lucide-react";
 import { useExpenses } from "../features/expenses/hooks/useExpenses";
 import { downloadExpenseExcelApi } from "../features/expenses/api/expense.api";
-import { StatCard } from "../features/dashboard/components/StatCard";
-import { TransactionList } from "../features/transactions/components/TransactionList";
 import { AddTransactionModal } from "../features/transactions/components/AddTransactionModal";
+import { PageHeader } from "../components/ui/PageHeader";
+import { StatDisplay } from "../components/ui/StatDisplay";
+import { DataTable, type DataTableColumn } from "../components/ui/DataTable";
+import { Badge } from "../components/ui/Badge";
 import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
+import { Select } from "../components/ui/Select";
+import { DatePicker } from "../components/ui/DatePicker";
+import { ErrorState } from "../components/ui/ErrorState";
+import { formatCurrency, formatDate } from "../lib/utils";
+import type { ExpenseItem } from "../types/transaction";
 import { toast } from "sonner";
 
 export const ExpensePage: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const { expenses, isLoading, deleteExpense } = useExpenses();
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("all");
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [sortBy, setSortBy] = useState<"date-desc" | "date-asc" | "amount-desc" | "amount-asc">("date-desc");
 
-  const totalExpense = expenses.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  const { expenses, isLoading, isError, error, refetch, deleteExpense } = useExpenses();
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(expenses.map((e) => e.category).filter(Boolean)));
+    return unique.sort();
+  }, [expenses]);
+
+  const filteredExpenses = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = expenses.filter((item) => {
+      if (categoryFilter !== "all" && item.category !== categoryFilter) return false;
+      if (q) {
+        const matchCat = item.category.toLowerCase().includes(q);
+        const matchTitle = item.title?.toLowerCase().includes(q) ?? false;
+        if (!matchCat && !matchTitle) return false;
+      }
+      const itemTime = new Date(item.date || item.createdAt).getTime();
+      if (startDate && itemTime < new Date(startDate).getTime()) return false;
+      if (endDate && itemTime > new Date(`${endDate}T23:59:59`).getTime()) return false;
+      return true;
+    });
+
+    return [...list].sort((a, b) => {
+      if (sortBy === "amount-desc") return Number(b.amount) - Number(a.amount);
+      if (sortBy === "amount-asc") return Number(a.amount) - Number(b.amount);
+      const tA = new Date(a.date || a.createdAt).getTime();
+      const tB = new Date(b.date || b.createdAt).getTime();
+      return sortBy === "date-asc" ? tA - tB : tB - tA;
+    });
+  }, [expenses, search, categoryFilter, startDate, endDate, sortBy]);
+
+  const totalExpense = filteredExpenses.reduce((acc, curr) => acc + (Number(curr.amount) || 0), 0);
+  const avgExpense = filteredExpenses.length > 0 ? totalExpense / filteredExpenses.length : 0;
 
   const handleDownloadExcel = async () => {
     try {
@@ -22,80 +66,176 @@ export const ExpensePage: React.FC = () => {
       a.href = url;
       a.download = "Expense_Report.xlsx";
       a.click();
-      toast.success("Expense statement exported!");
+      window.URL.revokeObjectURL(url);
+      toast.success("Expense statement exported");
     } catch {
-      toast.error("Failed to download Excel report.");
+      toast.error("Failed to export Excel report");
     }
   };
 
-  const formattedExpenses = expenses.map((e) => ({
-    ...e,
-    type: "expense" as const,
-    title: e.category,
-  }));
+  const columns: DataTableColumn<ExpenseItem>[] = [
+    {
+      key: "title",
+      header: "Description",
+      render: (item) => (
+        <div className="font-semibold text-foreground">{item.title || item.category}</div>
+      ),
+    },
+    {
+      key: "category",
+      header: "Category",
+      render: (item) => <Badge variant="expense">{item.category}</Badge>,
+    },
+    {
+      key: "date",
+      header: "Date",
+      render: (item) => (
+        <span className="text-xs text-secondary-foreground tabular-nums">
+          {formatDate(item.date || item.createdAt)}
+        </span>
+      ),
+    },
+    {
+      key: "amount",
+      header: "Amount",
+      align: "right",
+      render: (item) => (
+        <span className="font-semibold text-negative tabular-nums">
+          -{formatCurrency(Number(item.amount))}
+        </span>
+      ),
+    },
+    {
+      key: "actions",
+      header: "",
+      align: "right",
+      render: (item) => (
+        <button
+          type="button"
+          onClick={() => deleteExpense(item._id)}
+          aria-label={`Delete ${item.title || item.category}`}
+          title="Delete expense record"
+          className="p-1.5 rounded-md text-muted-foreground hover:text-negative hover:bg-negative-bg transition-colors cursor-pointer"
+        >
+          <Trash2 className="h-4 w-4" />
+        </button>
+      ),
+    },
+  ];
 
   return (
     <div className="space-y-6">
-      {/* Editorial Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E0D8] dark:border-[#2E3742]">
-        <div>
-          <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#B94A4A] dark:text-[#E06C6C] uppercase tracking-widest mb-0.5">
-            <TrendingDown className="h-3.5 w-3.5" />
-            Outflow & Spending Register
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#17212B] dark:text-[#F3F4F6]">
-            Expense Log
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <Button variant="secondary" onClick={handleDownloadExcel} className="gap-2">
-            <Download className="h-4 w-4" />
-            Export Excel
-          </Button>
-          <Button variant="danger" onClick={() => setIsModalOpen(true)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            Add Expense
-          </Button>
-        </div>
-      </div>
-
-      {/* Metric Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <StatCard
-          title="Total Outflow"
-          amount={totalExpense}
-          changePercentage={-4.1}
-          icon={<ArrowDownRight className="h-4.5 w-4.5" />}
-          variant="expense"
-          isLoading={isLoading}
-        />
-        <StatCard
-          title="Logged Expense Entries"
-          amount={expenses.length}
-          periodLabel="total transactions"
-          icon={<Calendar className="h-4.5 w-4.5" />}
-          variant="balance"
-          isLoading={isLoading}
-        />
-        <StatCard
-          title="Average Expense per Entry"
-          amount={expenses.length > 0 ? totalExpense / expenses.length : 0}
-          icon={<TrendingDown className="h-4.5 w-4.5" />}
-          variant="expense"
-          isLoading={isLoading}
-        />
-      </div>
-
-      {/* Expense Records List */}
-      <TransactionList
-        transactions={formattedExpenses}
-        isLoading={isLoading}
-        title="Expense Journal Entries"
-        onDelete={(id) => deleteExpense(id)}
+      <PageHeader
+        eyebrow="Outflow & Spending"
+        title="Expense Log"
+        description="Analyze spending categories, filter outflows, and export statements."
+        actions={
+          <>
+            <Button variant="secondary" size="sm" onClick={handleDownloadExcel}>
+              <Download className="h-3.5 w-3.5" />
+              Export Excel
+            </Button>
+            <Button variant="danger" size="sm" onClick={() => setIsModalOpen(true)}>
+              <Plus className="h-3.5 w-3.5" />
+              Add Expense
+            </Button>
+          </>
+        }
       />
 
-      {/* Modal */}
+      {isError ? (
+        <ErrorState
+          title="Unable to load expense records"
+          message={error || "Failed to fetch expense entries."}
+          onRetry={() => refetch()}
+        />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <StatDisplay
+              label="Total Outflow"
+              value={totalExpense}
+              tone="negative"
+              deltaLabel={`${filteredExpenses.length} matching entries`}
+              isLoading={isLoading}
+            />
+            <StatDisplay
+              label="Recorded Entries"
+              value={filteredExpenses.length}
+              format="number"
+              deltaLabel="in current view"
+              isLoading={isLoading}
+            />
+            <StatDisplay
+              label="Average Entry"
+              value={avgExpense}
+              tone="negative"
+              deltaLabel="per expense record"
+              isLoading={isLoading}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 p-4 rounded-lg border border-border bg-card">
+            <div className="lg:col-span-2">
+              <Input
+                placeholder="Search category or description..."
+                aria-label="Search expenses"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                icon={<Search className="h-4 w-4" />}
+              />
+            </div>
+            <Select
+              aria-label="Filter by category"
+              value={categoryFilter}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              options={[
+                { label: "All categories", value: "all" },
+                ...categories.map((c) => ({ label: c, value: c })),
+              ]}
+            />
+            <DatePicker
+              aria-label="Start date"
+              value={startDate}
+              onChange={(e) => setStartDate(e.target.value)}
+            />
+            <div className="flex gap-2">
+              <DatePicker
+                aria-label="End date"
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+              <Select
+                aria-label="Sort expenses"
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as typeof sortBy)}
+                options={[
+                  { label: "Newest", value: "date-desc" },
+                  { label: "Oldest", value: "date-asc" },
+                  { label: "Highest $", value: "amount-desc" },
+                  { label: "Lowest $", value: "amount-asc" },
+                ]}
+              />
+            </div>
+          </div>
+
+          <DataTable
+            data={filteredExpenses}
+            columns={columns}
+            keyExtractor={(item) => item._id}
+            isLoading={isLoading}
+            emptyTitle="No expense records found"
+            emptyDescription="Add an expense entry or clear your active filters."
+            emptyAction={
+              <Button variant="danger" size="sm" onClick={() => setIsModalOpen(true)}>
+                <Plus className="h-3.5 w-3.5" />
+                Add Expense
+              </Button>
+            }
+          />
+        </>
+      )}
+
       <AddTransactionModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

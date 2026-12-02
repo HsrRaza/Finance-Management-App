@@ -4,131 +4,98 @@ import {
   TrendingUp,
   PieChart,
   ShieldCheck,
-  Zap,
+  FileSpreadsheet,
   Filter,
 } from "lucide-react";
 
-interface FeatureCardProps {
+interface FeatureItem {
   icon: React.ReactNode;
   title: string;
   description: string;
-  badge: string;
-  badgeBg: string;
-  badgeText: string;
+  tag: string;
 }
 
-const FeatureCard: React.FC<FeatureCardProps> = ({
-  icon,
-  title,
-  description,
-  badge,
-  badgeBg,
-  badgeText,
-}) => (
-  <div className="flex flex-col justify-between p-6 sm:p-8 rounded-xl bg-white dark:bg-[#1F262E] border border-[#E2E0D8] dark:border-[#2E3742] shadow-xs">
-    <div>
-      <div className="flex items-center justify-between mb-5">
-        <div className="p-2.5 rounded-lg border border-[#E2E0D8] dark:border-[#2E3742] bg-[#EFEEE8] dark:bg-[#2A333D]">
-          {icon}
-        </div>
-        <span
-          className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md ${badgeBg} ${badgeText}`}
-        >
-          {badge}
-        </span>
-      </div>
-
-      <h3 className="font-serif-editorial text-xl font-bold tracking-tight text-[#17212B] dark:text-[#F3F4F6] mb-2">
-        {title}
-      </h3>
-
-      <p className="text-sm text-[#66717C] dark:text-[#9CA3AF] leading-relaxed">
-        {description}
-      </p>
-    </div>
-  </div>
-);
+const FEATURES: FeatureItem[] = [
+  {
+    icon: <TrendingUp className="h-4.5 w-4.5 text-positive" />,
+    title: "Income Stream Tracking",
+    description:
+      "Record salary, freelance retainers, and recurring inflows with source-level filtering and summaries.",
+    tag: "Inflow",
+  },
+  {
+    icon: <TrendingDown className="h-4.5 w-4.5 text-negative" />,
+    title: "Expense Categorization",
+    description:
+      "Monitor spending across categories with instant percentage breakdowns and date-range analysis.",
+    tag: "Outflow",
+  },
+  {
+    icon: <PieChart className="h-4.5 w-4.5 text-foreground" />,
+    title: "Editorial Cash Flow Charts",
+    description:
+      "Inspect 7-day, 30-day, 60-day, and 12-month trends built for both light and dark terminals.",
+    tag: "Analytics",
+  },
+  {
+    icon: <Filter className="h-4.5 w-4.5 text-foreground" />,
+    title: "Unified Transaction Ledger",
+    description:
+      "Search across every income and expense record with type, date-range, and sort controls.",
+    tag: "Ledger",
+  },
+  {
+    icon: <FileSpreadsheet className="h-4.5 w-4.5 text-positive" />,
+    title: "Excel Statement Export",
+    description:
+      "Download clean .xlsx spreadsheets of your income and expense registers whenever you need them.",
+    tag: "Reporting",
+  },
+  {
+    icon: <ShieldCheck className="h-4.5 w-4.5 text-primary" />,
+    title: "Strict Data Isolation",
+    description:
+      "Every query and mutation is scoped to your authenticated account with validated request schemas.",
+    tag: "Security",
+  },
+];
 
 const Features: React.FC = () => {
   return (
-    <section className="py-16 sm:py-20 px-4 max-w-7xl mx-auto">
-      {/* Section Header */}
-      <div className="text-center max-w-2xl mx-auto mb-12">
-        <h2 className="text-xs font-bold uppercase tracking-widest text-[#1F5C4A] dark:text-[#34A887] mb-1.5">
-          Product Capabilities
+    <section className="py-14 sm:py-18 px-4 sm:px-6 lg:px-8 border-t border-border">
+      <div className="max-w-2xl mb-10">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted-foreground mb-1.5">
+          Capabilities
+        </p>
+        <h2 className="font-serif-editorial text-3xl sm:text-4xl font-bold tracking-tight text-foreground">
+          Built for disciplined financial tracking
         </h2>
-        <h3 className="font-serif-editorial text-3xl sm:text-4xl font-extrabold tracking-tight text-[#17212B] dark:text-[#F3F4F6]">
-          Designed for total financial clarity
-        </h3>
       </div>
 
-      {/* Main 3 Cards Grid */}
-      <div className="grid md:grid-cols-3 gap-6">
-        <FeatureCard
-          icon={<TrendingDown className="h-5 w-5 text-[#B94A4A]" />}
-          title="Smart Expense Tracking"
-          description="Log and categorize daily expenses with clear transaction registers and instant category summaries."
-          badge="Expenses"
-          badgeBg="bg-[#FDF2F2] dark:bg-[#2C1A1A]"
-          badgeText="text-[#B94A4A] dark:text-[#E06C6C]"
-        />
-
-        <FeatureCard
-          icon={<TrendingUp className="h-5 w-5 text-[#1F5C4A]" />}
-          title="Income Management"
-          description="Keep all your revenue streams organized. Monitor cash inflow across salary, freelance, or investment returns."
-          badge="Inflow"
-          badgeBg="bg-[#EAF3EF] dark:bg-[#162B24]"
-          badgeText="text-[#1F5C4A] dark:text-[#34A887]"
-        />
-
-        <FeatureCard
-          icon={<PieChart className="h-5 w-5 text-[#2C4D6F]" />}
-          title="Minimal Visual Insights"
-          description="Transform numbers into clear trends. Minimal Recharts charts provide spending breakdowns without visual clutter."
-          badge="Analytics"
-          badgeBg="bg-[#EFEEE8] dark:bg-[#2A333D]"
-          badgeText="text-[#2C4D6F] dark:text-[#9CA3AF]"
-        />
-      </div>
-
-      {/* Secondary Feature Row */}
-      <div className="grid sm:grid-cols-3 gap-6 mt-10 pt-8 border-t border-[#E2E0D8] dark:border-[#2E3742]">
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#1F262E] border border-[#E2E0D8] dark:border-[#2E3742]">
-          <ShieldCheck className="h-5 w-5 text-[#1F5C4A] shrink-0 mt-0.5" />
-          <div>
-            <h4 className="text-sm font-bold text-[#17212B] dark:text-[#F3F4F6]">
-              User-Isolated Records
-            </h4>
-            <p className="text-xs text-[#66717C] dark:text-[#9CA3AF] mt-1">
-              Your financial records belong exclusively to your authenticated session.
-            </p>
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {FEATURES.map((item) => (
+          <div
+            key={item.title}
+            className="flex flex-col justify-between p-5 rounded-lg bg-card border border-border"
+          >
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-2 rounded-md border border-border bg-surface">
+                  {item.icon}
+                </div>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  {item.tag}
+                </span>
+              </div>
+              <h3 className="text-sm font-bold tracking-tight text-foreground mb-1.5">
+                {item.title}
+              </h3>
+              <p className="text-xs text-secondary-foreground leading-relaxed">
+                {item.description}
+              </p>
+            </div>
           </div>
-        </div>
-
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#1F262E] border border-[#E2E0D8] dark:border-[#2E3742]">
-          <Zap className="h-5 w-5 text-[#1F5C4A] shrink-0 mt-0.5" />
-          <div>
-            <h4 className="text-sm font-bold text-[#17212B] dark:text-[#F3F4F6]">
-              MongoDB Aggregations
-            </h4>
-            <p className="text-xs text-[#66717C] dark:text-[#9CA3AF] mt-1">
-              High-performance backend pipelines deliver statement summaries instantly.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-start gap-3 p-4 rounded-xl bg-white dark:bg-[#1F262E] border border-[#E2E0D8] dark:border-[#2E3742]">
-          <Filter className="h-5 w-5 text-[#1F5C4A] shrink-0 mt-0.5" />
-          <div>
-            <h4 className="text-sm font-bold text-[#17212B] dark:text-[#F3F4F6]">
-              Structured Filtering
-            </h4>
-            <p className="text-xs text-[#66717C] dark:text-[#9CA3AF] mt-1">
-              Filter records by date ranges, categories, or transaction types seamlessly.
-            </p>
-          </div>
-        </div>
+        ))}
       </div>
     </section>
   );

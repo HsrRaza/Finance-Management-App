@@ -6,7 +6,7 @@ export type SkeletonProps = React.HTMLAttributes<HTMLDivElement>;
 export const Skeleton: React.FC<SkeletonProps> = ({ className, ...props }) => {
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-[#EFEEE8] dark:bg-[#2A333D]", className)}
+      className={cn("animate-pulse rounded-md bg-surface", className)}
       {...props}
     />
   );
