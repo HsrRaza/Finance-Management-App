@@ -3,9 +3,11 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import path from "path";
+import mongoose from "mongoose";
 
 import { env } from "./config/env";
 import { connectDB } from "./config/db";
+import { ApiError } from "./utils/ApiError";
 import { globalLimiter } from "./middlewares/rateLimit.middleware";
 import { errorHandler } from "./middlewares/error.middleware";
 
@@ -46,9 +48,14 @@ app.use(express.json({ limit: "16kb" }));
 app.use(express.urlencoded({ extended: true, limit: "16kb" }));
 app.use(cookieParser());
 
-// Health Check (does not require DB)
-app.get(["/health", "/api/health"], (req, res) => {
-  res.status(200).json({ status: "OK", timestamp: new Date().toISOString() });
+// Health Check (reports DB status without crashing)
+app.get(["/health", "/api/health"], (_req, res) => {
+  const dbConnected = mongoose.connection.readyState === 1;
+  res.status(200).json({
+    status: "OK",
+    db: dbConnected ? "connected" : "disconnected",
+    timestamp: new Date().toISOString(),
+  });
 });
 
 // Ensure MongoDB is connected before handling API routes (for serverless environments)
@@ -56,8 +63,13 @@ app.use("/api/v1", async (_req, _res, next) => {
   try {
     await connectDB();
     next();
-  } catch (err) {
-    next(err);
+  } catch (err: any) {
+    next(
+      new ApiError(
+        503,
+        `Database not connected or network error: ${err?.message || "Unable to reach MongoDB"}`
+      )
+    );
   }
 });
 

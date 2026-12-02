@@ -4,17 +4,38 @@ import { env } from "../config/env";
 
 export const errorHandler = (
   err: any,
-  req: Request,
+  _req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ) => {
   let error = err;
 
   if (!(error instanceof ApiError)) {
-    const statusCode = error.statusCode || error.status || 500;
-    const message = error.message || "Internal Server Error";
-    error = new ApiError(statusCode, message, [], err.stack);
+    const name = error?.name || "";
+    const msg = error?.message || "Internal Server Error";
+
+    if (
+      name === "MongooseServerSelectionError" ||
+      name === "MongoNetworkError" ||
+      name === "MongoTimeoutError" ||
+      msg.includes("ECONNREFUSED") ||
+      msg.includes("ENOTFOUND") ||
+      msg.includes("buffering timed out")
+    ) {
+      error = new ApiError(503, `Database not connected or network error: ${msg}`);
+    } else if (name === "CastError") {
+      error = new ApiError(400, "Invalid record ID format");
+    } else if (error?.code === 11000) {
+      error = new ApiError(409, "A record with this value already exists");
+    } else if (name === "JsonWebTokenError" || name === "TokenExpiredError") {
+      error = new ApiError(401, "Invalid or expired authentication token");
+    } else {
+      const statusCode = error?.statusCode || error?.status || 500;
+      error = new ApiError(statusCode, msg, [], err?.stack);
+    }
   }
+
+  console.error(`[API Error] ${error.statusCode}: ${error.message}`);
 
   const response = {
     success: false,
