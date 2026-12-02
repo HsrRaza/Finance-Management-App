@@ -4,12 +4,17 @@ import { app } from "./app";
 
 const port = env.PORT || 5001;
 
-connectDB()
-  .then(() => {
-    app.listen(port, () => {
-      console.log(`Server started successfully on port: ${port}`);
+if (!process.env.VERCEL) {
+  connectDB()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`Server started successfully on port: ${port}`);
+      });
+    })
+    .catch((err) => {
+      console.error("MongoDB connection failed:", err);
+      process.exit(1);
     });
-  })
-  .catch((err) => {
-    console.error("MongoDB connection failed:", err);
-  });
+}
+
+export default app;
